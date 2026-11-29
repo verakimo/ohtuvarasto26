@@ -21,5 +21,5 @@ Run the unit tests and Robot Framework acceptance tests with:
 
 ```sh
 uv run coverage run --branch -m pytest
-uv run robot --pythonpath src --pythonpath src/tests src/tests/acceptance.robot
+uv run robot --pythonpath src --pythonpath src/story_tests src/story_tests/acceptance.robot
 ```

@@ -3,6 +3,13 @@
   <head>
     <meta charset="utf-8">
     <title>Warehouse app</title>
+    <style>
+      .warehouse-card {
+        border: 1px solid #888;
+        margin: 1rem 0;
+        padding: 1rem;
+      }
+    </style>
   </head>
   <body>
     <h1>Warehouses</h1>
@@ -27,32 +34,31 @@
 
     <h2>Existing warehouses</h2>
     {% if warehouses %}
-      <table>
-        <thead>
-          <tr><th>Name</th><th>Maximum capacity</th><th>Current balance</th><th>Update balance</th></tr>
-        </thead>
-        <tbody>
-          {% for warehouse_id, (name, warehouse) in warehouses %}
+      {% for warehouse_id, (name, warehouse) in warehouses %}
+        <section class="warehouse-card">
+          <h3>{{ name }}</h3>
+          <table>
             <tr>
-              <td>{{ name }}</td>
+              <th>Maximum capacity</th>
               <td>{{ warehouse.tilavuus }}</td>
-              <td>{{ warehouse.saldo }}</td>
-              <td>
-                <form action="{{ url_for('warehouse.update_warehouse', warehouse_id=warehouse_id, operation='add') }}" method="post">
-                  <label for="add-{{ warehouse_id }}">Amount to add</label>
-                  <input id="add-{{ warehouse_id }}" name="amount" type="number" min="0" step="any" required>
-                  <button type="submit">Add items</button>
-                </form>
-                <form action="{{ url_for('warehouse.update_warehouse', warehouse_id=warehouse_id, operation='remove') }}" method="post">
-                  <label for="remove-{{ warehouse_id }}">Amount to remove</label>
-                  <input id="remove-{{ warehouse_id }}" name="amount" type="number" min="0" step="any" required>
-                  <button type="submit">Remove items</button>
-                </form>
-              </td>
             </tr>
-          {% endfor %}
-        </tbody>
-      </table>
+            <tr>
+              <th>Current balance</th>
+              <td>{{ warehouse.saldo }}</td>
+            </tr>
+          </table>
+          <form action="{{ url_for('warehouse.update_warehouse', warehouse_id=warehouse_id, operation='add') }}" method="post">
+            <label for="add-{{ warehouse_id }}">Amount to add</label>
+            <input id="add-{{ warehouse_id }}" name="amount" type="number" min="0" step="any" required>
+            <button type="submit">Add items</button>
+          </form>
+          <form action="{{ url_for('warehouse.update_warehouse', warehouse_id=warehouse_id, operation='remove') }}" method="post">
+            <label for="remove-{{ warehouse_id }}">Amount to remove</label>
+            <input id="remove-{{ warehouse_id }}" name="amount" type="number" min="0" step="any" required>
+            <button type="submit">Remove items</button>
+          </form>
+        </section>
+      {% endfor %}
     {% else %}
       <p>No warehouses created yet.</p>
     {% endif %}
