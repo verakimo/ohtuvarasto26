@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Warehouse app</title>
+    <style>
+      .warehouse-card {
+        border: 1px solid #888;
+        margin: 1rem 0;
+        padding: 1rem;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Warehouses</h1>
+
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <ul>
+          {% for message in messages %}
+            <li>{{ message }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    {% endwith %}
+
+    <form action="{{ url_for('warehouse.create_warehouse') }}" method="post">
+      <label for="name">Name</label>
+      <input id="name" name="name" required>
+      <label for="capacity">Maximum capacity</label>
+      <input id="capacity" name="capacity" type="number" min="0" step="any"
+        oninput="this.setCustomValidity(this.valueAsNumber > 0 ? '' : 'Warehouse capacity must be greater than zero.')"
+        required>
+      <button type="submit">Create warehouse</button>
+    </form>
+
+    <h2>Existing warehouses</h2>
+    {% if warehouses %}
+      {% for warehouse_id, (name, warehouse) in warehouses %}
+        <section class="warehouse-card">
+          <h3>{{ name }}</h3>
+          <table>
+            <tr>
+              <th>Maximum capacity</th>
+              <td>{{ warehouse.tilavuus }}</td>
+            </tr>
+            <tr>
+              <th>Current balance</th>
+              <td>{{ warehouse.saldo }}</td>
+            </tr>
+          </table>
+          <form action="{{ url_for('warehouse.update_warehouse', warehouse_id=warehouse_id, operation='add') }}" method="post">
+            <label for="add-{{ warehouse_id }}">Amount to add</label>
+            <input id="add-{{ warehouse_id }}" name="amount" type="number" min="0" step="any" required>
+            <button type="submit">Add items</button>
+          </form>
+          <form action="{{ url_for('warehouse.update_warehouse', warehouse_id=warehouse_id, operation='remove') }}" method="post">
+            <label for="remove-{{ warehouse_id }}">Amount to remove</label>
+            <input id="remove-{{ warehouse_id }}" name="amount" type="number" min="0" step="any" required>
+            <button type="submit">Remove items</button>
+          </form>
+        </section>
+      {% endfor %}
+    {% else %}
+      <p>No warehouses created yet.</p>
+    {% endif %}
+  </body>
+</html>
