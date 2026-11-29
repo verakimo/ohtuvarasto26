@@ -31,10 +31,16 @@ class TestWarehouseWebApp(unittest.TestCase):
         self.client.post("/warehouses/1/add", data={"amount": "5"})
         page = self.client.get("/")
         self.assertIn(b"<td>10.0</td>", page.data)
+        self.assertIn(
+            b"Only 2 items could be added; warehouse capacity reached.", page.data
+        )
 
         self.client.post("/warehouses/1/remove", data={"amount": "20"})
         page = self.client.get("/")
         self.assertIn(b"<td>0.0</td>", page.data)
+        self.assertIn(
+            b"Only 10 items could be removed; warehouse is now empty.", page.data
+        )
 
     def test_invalid_creation_and_negative_adjustments_do_not_change_balance(self):
         self.client.post("/warehouses", data={"name": "", "capacity": "10"})
@@ -73,7 +79,9 @@ class TestWarehouseWebApp(unittest.TestCase):
         page = self.client.post(
             "/warehouses/1/add", data={"amount": "15"}, follow_redirects=True
         )
-        self.assertIn(b"Warehouse balance updated.", page.data)
+        self.assertIn(
+            b"Only 10 items could be added; warehouse capacity reached.", page.data
+        )
         self.assertIn(b"<td>10.0</td>", page.data)
         page = self.client.post(
             "/warehouses/1/add", data={"amount": "1"}, follow_redirects=True
@@ -81,6 +89,56 @@ class TestWarehouseWebApp(unittest.TestCase):
         self.assertIn(b"Cannot add items: the warehouse is full.", page.data)
         self.assertIn(b"<td>10.0</td>", page.data)
         self.assertNotIn(b"<td>15.0</td>", page.data)
+
+    def test_adding_to_full_warehouse_shows_feedback_and_keeps_balance(self):
+        self.client.post("/warehouses", data={"name": "Full", "capacity": "2"})
+        page = self.client.post(
+            "/warehouses/1/add", data={"amount": "2"}, follow_redirects=True
+        )
+        self.assertIn(b"Warehouse balance updated.", page.data)
+        self.assertIn(b"<td>2.0</td>", page.data)
+
+        page = self.client.post(
+            "/warehouses/1/add", data={"amount": "1"}, follow_redirects=True
+        )
+
+        self.assertIn(b"Cannot add items: the warehouse is full.", page.data)
+        self.assertIn(b"<td>2.0</td>", page.data)
+
+    def test_partial_addition_reports_added_amount_and_balance(self):
+        self.client.post("/warehouses", data={"name": "Almost full", "capacity": "2"})
+
+        page = self.client.post(
+            "/warehouses/1/add", data={"amount": "3"}, follow_redirects=True
+        )
+
+        self.assertIn(
+            b"Only 2 items could be added; warehouse capacity reached.", page.data
+        )
+        self.assertIn(b"<td>2.0</td>", page.data)
+
+    def test_removing_from_empty_warehouse_shows_feedback_and_keeps_balance(self):
+        self.client.post("/warehouses", data={"name": "Empty", "capacity": "2"})
+
+        page = self.client.post(
+            "/warehouses/1/remove", data={"amount": "1"}, follow_redirects=True
+        )
+
+        self.assertIn(b"Cannot remove items: the warehouse is empty.", page.data)
+        self.assertIn(b"<td>0.0</td>", page.data)
+
+    def test_partial_removal_reports_removed_amount_and_balance(self):
+        self.client.post("/warehouses", data={"name": "Some items", "capacity": "4"})
+        self.client.post("/warehouses/1/add", data={"amount": "2"})
+
+        page = self.client.post(
+            "/warehouses/1/remove", data={"amount": "3"}, follow_redirects=True
+        )
+
+        self.assertIn(
+            b"Only 2 items could be removed; warehouse is now empty.", page.data
+        )
+        self.assertIn(b"<td>0.0</td>", page.data)
 
 
 if __name__ == "__main__":

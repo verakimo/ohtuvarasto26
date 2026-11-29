@@ -73,7 +73,7 @@ def update_warehouse(warehouse_id, operation):
 
     previous_balance = warehouse.saldo
     _change_balance(warehouse, operation, amount)
-    _flash_update_result(warehouse, operation, previous_balance)
+    _flash_update_result(warehouse, operation, amount, previous_balance)
     return redirect(url_for("warehouse.index"))
 
 
@@ -82,16 +82,46 @@ def _invalid_amount_response():
     return redirect(url_for("warehouse.index"))
 
 
-def _flash_update_result(warehouse, operation, previous_balance):
-    full_without_change = (
-        operation == "add"
-        and previous_balance == warehouse.tilavuus
-        and warehouse.saldo == previous_balance
-    )
-    if full_without_change:
-        flash("Cannot add items: the warehouse is full.")
+def _flash_update_result(warehouse, operation, amount, previous_balance):
+    if operation == "add":
+        _flash_add_result(warehouse, amount, previous_balance)
         return
-    flash("Warehouse balance updated.")
+    _flash_remove_result(amount, previous_balance)
+
+
+def _flash_add_result(warehouse, amount, previous_balance):
+    if previous_balance == warehouse.tilavuus:
+        flash("Cannot add items: the warehouse is full.")
+    elif amount > warehouse.tilavuus - previous_balance:
+        _flash_partial_addition(warehouse, previous_balance)
+    elif amount == 0:
+        flash("No items were added.")
+    else:
+        flash("Warehouse balance updated.")
+
+
+def _flash_partial_addition(warehouse, previous_balance):
+    added = warehouse.saldo - previous_balance
+    item_label = "item" if added == 1 else "items"
+    flash(
+        f"Only {added:g} {item_label} could be added; "
+        "warehouse capacity reached."
+    )
+
+
+def _flash_remove_result(amount, previous_balance):
+    if previous_balance == 0:
+        flash("Cannot remove items: the warehouse is empty.")
+    elif amount > previous_balance:
+        item_label = "item" if previous_balance == 1 else "items"
+        flash(
+            f"Only {previous_balance:g} {item_label} could be removed; "
+            "warehouse is now empty."
+        )
+    elif amount == 0:
+        flash("No items were removed.")
+    else:
+        flash("Warehouse balance updated.")
 
 
 def _get_warehouse(warehouse_id, operation):
