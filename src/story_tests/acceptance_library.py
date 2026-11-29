@@ -15,9 +15,11 @@ class AcceptanceLibrary:
             data={"name": name, "capacity": capacity},
             follow_redirects=True,
         )
-        self.warehouse_ids[name] = self.next_warehouse_id
-        self.next_warehouse_id += 1
-        return response.get_data(as_text=True)
+        page = response.get_data(as_text=True)
+        if f"Warehouse {name} created." in page:
+            self.warehouse_ids[name] = self.next_warehouse_id
+            self.next_warehouse_id += 1
+        return page
 
     def view_warehouses(self):
         return self.client.get("/").get_data(as_text=True)

@@ -26,3 +26,21 @@ Remove Items Without Going Below Zero
     Should Contain    ${page}    <td>2.0</td>
     ${page}=    Remove Items    Plums    10
     Should Contain    ${page}    <td>0.0</td>
+
+Reject Zero Capacity And Addition To A Full Warehouse
+    ${page}=    Create Warehouse    Apples    0
+    Should Contain    ${page}    Warehouse capacity must be greater than zero.
+    Should Not Contain    ${page}    Warehouse Apples created.
+    ${page}=    Create Warehouse    Apples    -1
+    Should Contain    ${page}    Warehouse capacity must be greater than zero.
+    Should Not Contain    ${page}    Warehouse Apples created.
+    ${page}=    Create Warehouse    Apples    10
+    Should Contain    ${page}    Warehouse Apples created.
+    Should Contain    ${page}    <td>0</td>
+    ${page}=    Add Items    Apples    15
+    Should Contain    ${page}    Warehouse balance updated.
+    Should Contain    ${page}    <td>10.0</td>
+    Should Not Contain    ${page}    <td>15.0</td>
+    ${page}=    Add Items    Apples    1
+    Should Contain    ${page}    Cannot add items: the warehouse is full.
+    Should Contain    ${page}    <td>10.0</td>

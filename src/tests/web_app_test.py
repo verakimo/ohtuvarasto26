@@ -46,6 +46,42 @@ class TestWarehouseWebApp(unittest.TestCase):
         self.assertIn(b"Enter a non-negative amount.", page.data)
         self.assertIn(b"<td>0</td>", page.data)
 
+    def test_capacity_must_be_positive_and_full_warehouse_rejects_addition(self):
+        page = self.client.post(
+            "/warehouses",
+            data={"name": "Apples", "capacity": "0"},
+            follow_redirects=True,
+        )
+        self.assertIn(b"Warehouse capacity must be greater than zero.", page.data)
+        self.assertNotIn(b"Apples", page.data)
+        page = self.client.post(
+            "/warehouses",
+            data={"name": "Apples", "capacity": "-1"},
+            follow_redirects=True,
+        )
+        self.assertIn(b"Warehouse capacity must be greater than zero.", page.data)
+        self.assertNotIn(b"Apples", page.data)
+
+        page = self.client.post(
+            "/warehouses",
+            data={"name": "Apples", "capacity": "10"},
+            follow_redirects=True,
+        )
+        self.assertIn(b"Warehouse Apples created.", page.data)
+        self.assertIn(b"<td>0</td>", page.data)
+
+        page = self.client.post(
+            "/warehouses/1/add", data={"amount": "15"}, follow_redirects=True
+        )
+        self.assertIn(b"Warehouse balance updated.", page.data)
+        self.assertIn(b"<td>10.0</td>", page.data)
+        page = self.client.post(
+            "/warehouses/1/add", data={"amount": "1"}, follow_redirects=True
+        )
+        self.assertIn(b"Cannot add items: the warehouse is full.", page.data)
+        self.assertIn(b"<td>10.0</td>", page.data)
+        self.assertNotIn(b"<td>15.0</td>", page.data)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -28,7 +28,9 @@
       <label for="name">Name</label>
       <input id="name" name="name" required>
       <label for="capacity">Maximum capacity</label>
-      <input id="capacity" name="capacity" type="number" min="0" step="any" required>
+      <input id="capacity" name="capacity" type="number" min="0" step="any"
+        oninput="this.setCustomValidity(this.valueAsNumber > 0 ? '' : 'Warehouse capacity must be greater than zero.')"
+        required>
       <button type="submit">Create warehouse</button>
     </form>
 
